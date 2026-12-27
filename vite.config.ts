@@ -2,8 +2,26 @@ import { defineConfig } from "vite";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { env } from "node:process";
 
+// Local hardening: the Vite dev server would otherwise serve source files over HTTP,
+// including the private key in src/keys. Only let the MCP and OAuth routes through.
+const allowedPaths =
+  /^\/(sse(\/message)?|authorize|callback|token|register|\.well-known\/oauth-[a-z-]+(\/sse)?)$/;
+const onlyMcpRoutes = {
+  name: "only-mcp-routes",
+  enforce: "pre" as const,
+  configureServer(server: any) {
+    server.middlewares.use((req: any, res: any, next: () => void) => {
+      if (allowedPaths.test((req.url ?? "").split("?")[0])) {
+        return next();
+      }
+      res.statusCode = 404;
+      res.end("Not found");
+    });
+  },
+};
+
 export default defineConfig({
-  plugins: [cloudflare()],
+  plugins: [onlyMcpRoutes, cloudflare()],
   server: {
     port: 8788,
   },

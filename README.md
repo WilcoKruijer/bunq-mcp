@@ -8,7 +8,8 @@ A Model Context Protocol server for Bunq (Dutch neo bank).
 
 This MCP server provides the following tools for interacting with Bunq:
 
-1. **bunqAccounts** - Get your Bunq accounts with details like account type, balance, and ID
+1. **bunqAccounts** - Get your Bunq accounts with details like account type, status, balance, and ID.
+   Returns every type by default; see [Account types](#account-types) to filter
 2. **getTransactions** - View transactions (payments) for a specific account
 3. **getRequestInquiries** - Get money requests you've sent from a specific account
 4. **createPaymentRequest** - Create a payment request to receive money into your account
@@ -20,6 +21,23 @@ This MCP server provides the following tools for interacting with Bunq:
    an API key (not OAuth).
 
 These tools can be accessed through any MCP client connected to this server.
+
+### Account types
+
+`bunqAccounts` takes an optional `type` to return only one type of account. In code, use the matching
+method on `bunqClient.account`:
+
+| `type`            | Accounts                           | Method                               |
+| ----------------- | ---------------------------------- | ------------------------------------ |
+| _(left out)_      | All accounts                       | `getMonetaryAccounts`                |
+| `Bank`            | Regular bank accounts              | `getMonetaryBankAccounts`            |
+| `Joint`           | Accounts shared with a bunq user   | `getMonetaryJointAccounts`           |
+| `Savings`         | Savings accounts                   | `getMonetarySavingsAccounts`         |
+| `External`        | Accounts held at another bank      | `getMonetaryExternalAccounts`        |
+| `ExternalSavings` | External savings accounts          | `getMonetaryExternalSavingsAccounts` |
+| `Card`            | Card accounts                      | `getMonetaryCardAccounts`            |
+
+Other types bunq may return (`Light`, `Investment`, `SwitchService`) only appear in the full list.
 
 ## Authentication
 
